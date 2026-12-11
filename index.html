@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>전도 종합 앱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="전도 종합">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+    :root {
+        --bg: #f2f4f6; --card: #fff; --t1: #191f28; --t2: #4e5968; --t3: #8b95a1; --t4: #b0b8c1;
+        --line: #e5e8eb; --fill: #f2f4f6; --accent: #3182f6;
+        --side: 264px; --top: 56px;
+        --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body { font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--t1); overflow: hidden; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    /* ---------- 사이드바 ---------- */
+    .side { position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: var(--side); background: var(--card);
+        display: flex; flex-direction: column; padding: calc(20px + var(--sat)) 12px calc(16px + var(--sab));
+        border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; }
+    .brand img { width: 36px; height: 36px; border-radius: 10px; }
+    .brand b { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand small { display: block; font-size: 12px; color: var(--t3); font-weight: 500; margin-top: 1px; }
+    .nav-label { font-size: 12px; font-weight: 600; color: var(--t3); padding: 0 12px 8px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 14px; text-align: left; transition: background .15s; }
+    .nav-item:hover { background: var(--fill); }
+    .nav-item img { width: 40px; height: 40px; border-radius: 11px; flex: none; }
+    .nav-item .nm { font-size: 15px; font-weight: 600; color: var(--t1); letter-spacing: -0.2px; }
+    .nav-item .ds { font-size: 12.5px; color: var(--t3); margin-top: 2px; }
+    .nav-item.is-active { background: #e8f3ff; }
+    .nav-item.is-active .nm { color: #1b64da; }
+    .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .foot-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--t2); }
+    .foot-btn:hover { background: var(--fill); }
+    .foot-btn svg { width: 20px; height: 20px; color: var(--t3); flex: none; }
+    #installBtn { display: none; background: var(--accent); color: #fff; justify-content: center; }
+    #installBtn:hover { background: #1b64da; }
+    #installBtn svg { color: #fff; }
+
+    /* ---------- 본문(앱 화면) ---------- */
+    .main { position: fixed; top: 0; right: 0; bottom: 0; left: var(--side); }
+    .frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); display: none; }
+    .frame.is-active { display: block; }
+    .loading { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: var(--bg); z-index: 2; }
+    .loading.is-on { display: flex; }
+    .spin { width: 36px; height: 36px; border-radius: 50%; border: 4px solid #d9e2ec; border-top-color: var(--accent); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- 휴대폰 상단바 ---------- */
+    .topbar { display: none; }
+    .backdrop { display: none; }
+
+    @media (max-width: 899px) {
+        .topbar { display: flex; position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: calc(var(--top) + var(--sat));
+            padding: var(--sat) 8px 0 4px; align-items: center; gap: 4px; background: var(--card); border-bottom: 1px solid var(--line); }
+        .icon-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--t1); }
+        .icon-btn:active { background: var(--fill); }
+        .icon-btn svg { width: 24px; height: 24px; }
+        .cur { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+        .cur img { width: 28px; height: 28px; border-radius: 8px; }
+        .cur b { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .main { top: calc(var(--top) + var(--sat)); left: 0; }
+        .side { width: min(300px, 84vw); transform: translateX(-102%); transition: transform .26s cubic-bezier(.2,.8,.2,1); border-right: 0; box-shadow: 0 0 40px rgba(0,0,0,.18); }
+        body.drawer-open .side { transform: none; }
+        .backdrop { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .26s; }
+        body.drawer-open .backdrop { opacity: 1; pointer-events: auto; }
+    }
+
+    .ios-hint { display: none; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(16px + var(--sab)); padding: 12px 40px 12px 14px; border-radius: 16px;
+        background: #191f28; color: #fff; font-size: 13px; line-height: 1.5; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    .ios-hint button { position: absolute; top: 6px; right: 8px; color: #b0b8c1; font-size: 20px; width: 28px; height: 28px; }
+</style>
+</head>
+<body>
+    <!-- 휴대폰 상단바 -->
+    <header class="topbar">
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="앱 목록 열기" aria-controls="side" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="cur"><img id="curIcon" alt=""><b id="curName"></b></div>
+        <button class="icon-btn" id="reloadBtn" type="button" aria-label="현재 앱 새로고침">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+    </header>
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- 사이드바 -->
+    <nav class="side" id="side" aria-label="앱 목록">
+        <div class="brand">
+            <img src="/icons/icon-192.png" alt="">
+            <div><b>전도 종합 앱</b><small>공강·일일·주차 전도를 한곳에서</small></div>
+        </div>
+        <div class="nav-label">앱</div>
+        <div class="nav" id="nav"></div>
+        <div class="side-foot">
+            <button class="foot-btn" id="installBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                앱 설치
+            </button>
+            <button class="foot-btn" id="openNewBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                현재 앱을 새 창으로 열기
+            </button>
+        </div>
+    </nav>
+
+    <!-- 앱 화면 -->
+    <main class="main" id="main">
+        <div class="loading" id="loading"><div class="spin"></div></div>
+    </main>
+
+    <div class="ios-hint" id="iosHint" role="status">
+        Safari 하단의 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치돼요.
+        <button type="button" id="iosClose" aria-label="닫기">×</button>
+    </div>
+
+<script>
+// 묶을 앱 목록 (원래 앱 주소를 그대로 불러오므로 각 앱을 고치면 여기에도 바로 반영됩니다)
+const APPS = [
+    {
+        "id": "gonggang",
+        "name": "공강전도 짝 만들기",
+        "desc": "공강 시간으로 전도 조 편성",
+        "url": "https://team-composition.vercel.app/",
+        "icon": "/apps/gonggang.png"
+    },
+    {
+        "id": "daily",
+        "name": "일일전도 종합",
+        "desc": "오늘 전도 결과 집계",
+        "url": "https://caculate-result.vercel.app/",
+        "icon": "/apps/daily.png"
+    },
+    {
+        "id": "weekly",
+        "name": "주차별 전도종합",
+        "desc": "주간·연간 전도 통계",
+        "url": "https://result-five-eta.vercel.app/",
+        "icon": "/apps/weekly.png"
+    }
+];
+
+const nav = document.getElementById('nav');
+const main = document.getElementById('main');
+const loading = document.getElementById('loading');
+const frames = {};
+let current = null;
+
+APPS.forEach(app => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nav-item';
+    b.dataset.id = app.id;
+    b.innerHTML = `<img src="${app.icon}" alt=""><span><div class="nm">${app.name}</div><div class="ds">${app.desc}</div></span>`;
+    b.addEventListener('click', () => { show(app.id); closeDrawer(); });
+    nav.appendChild(b);
+});
+
+// 한 번 연 앱은 화면을 유지해서, 다른 앱에 다녀와도 입력하던 내용이 남아 있게 한다
+function show(id) {
+    const app = APPS.find(a => a.id === id) || APPS[0];
+    current = app;
+    if (!frames[app.id]) {
+        const f = document.createElement('iframe');
+        f.className = 'frame';
+        f.title = app.name;
+        f.allow = 'clipboard-read; clipboard-write';
+        f.src = app.url;
+        loading.classList.add('is-on');
+        f.addEventListener('load', () => { if (current === app) loading.classList.remove('is-on'); f.dataset.loaded = '1'; });
+        main.appendChild(f);
+        frames[app.id] = f;
+    } else {
+        loading.classList.toggle('is-on', !frames[app.id].dataset.loaded);
+    }
+    Object.entries(frames).forEach(([k, f]) => f.classList.toggle('is-active', k === app.id));
+    nav.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('is-active', b.dataset.id === app.id));
+    document.getElementById('curIcon').src = app.icon;
+    document.getElementById('curName').textContent = app.name;
+    document.title = `${app.name} · 전도 종합 앱`;
+    localStorage.setItem('hub_last', app.id);
+    if (location.hash !== '#' + app.id) history.replaceState(null, '', '#' + app.id);
+}
+
+// 휴대폰 사이드바(서랍)
+const menuBtn = document.getElementById('menuBtn');
+function openDrawer() { document.body.classList.add('drawer-open'); menuBtn.setAttribute('aria-expanded', 'true'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+menuBtn.addEventListener('click', openDrawer);
+document.getElementById('backdrop').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+document.getElementById('reloadBtn').addEventListener('click', () => {
+    const f = current && frames[current.id];
+    if (!f) return;
+    delete f.dataset.loaded;
+    loading.classList.add('is-on');
+    f.src = current.url;
+});
+document.getElementById('openNewBtn').addEventListener('click', () => { if (current) window.open(current.url, '_blank', 'noopener'); });
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+show(location.hash.slice(1) || localStorage.getItem('hub_last') || APPS[0].id);
+
+// 앱 설치(PWA)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+(function () {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) return;
+    const btn = document.getElementById('installBtn');
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.style.display = 'flex'; });
+    btn.addEventListener('click', () => {
+        if (!deferred) return;
+        deferred.prompt();
+        deferred.userChoice.finally(() => { deferred = null; btn.style.display = 'none'; });
+    });
+    window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const hint = document.getElementById('iosHint');
+    if (isIos && !localStorage.getItem('pwaIosHintClosed')) {
+        hint.style.display = 'block';
+        document.getElementById('iosClose').addEventListener('click', () => { hint.style.display = 'none'; localStorage.setItem('pwaIosHintClosed', '1'); });
+    }
+})();
+</script>
+</body>
+</html>
