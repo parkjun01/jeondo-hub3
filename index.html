@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>전도 종합 앱</title>
+<title>전도 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="전도 종합">
+<meta name="apple-mobile-web-app-title" content="전도노트">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
     :root {
@@ -101,7 +101,7 @@
     <nav class="side" id="side" aria-label="앱 목록">
         <div class="brand">
             <img src="/icons/icon-192.png" alt="">
-            <div><b>전도 종합 앱</b><small>공강·일일·주차 전도를 한곳에서</small></div>
+            <div><b>전도 노트</b><small>조 편성부터 결과 정리까지</small></div>
         </div>
         <div class="nav-label">앱</div>
         <div class="nav" id="nav"></div>
@@ -190,7 +190,7 @@ function show(id) {
     nav.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('is-active', b.dataset.id === app.id));
     document.getElementById('curIcon').src = app.icon;
     document.getElementById('curName').textContent = app.name;
-    document.title = `${app.name} · 전도 종합 앱`;
+    document.title = `${app.name} · 전도 노트`;
     localStorage.setItem('hub_last', app.id);
     if (location.hash !== '#' + app.id) history.replaceState(null, '', '#' + app.id);
 }

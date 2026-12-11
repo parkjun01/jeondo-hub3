@@ -1,6 +1,6 @@
 // 앱 설치(PWA)용 서비스 워커: 이 사이트(껍데기 화면) 파일만 네트워크 우선으로 캐시합니다.
 // 안에 띄우는 각 앱은 각자 주소에서 불러오므로 여기서 건드리지 않습니다.
-const CACHE = 'jeondo-hub3-v1';
+const CACHE = 'jeondo-hub3-v2';
 const CORE = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

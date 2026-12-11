@@ -1,6 +1,6 @@
 {
-  "name": "전도 종합 앱",
-  "short_name": "전도 종합",
+  "name": "전도 노트",
+  "short_name": "전도노트",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
